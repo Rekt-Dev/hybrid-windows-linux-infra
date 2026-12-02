@@ -1,4 +1,4 @@
-# Powers up the lab headless: DC first (DNS/AD/DHCP), then the 3-node Ubuntu fleet.
+# Powers up the environment headless: DC first (DNS/AD/DHCP), then the 3-node Ubuntu fleet.
 # No pauses, no interaction.
 $vbox = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 

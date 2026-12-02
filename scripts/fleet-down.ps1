@@ -1,4 +1,4 @@
-# Gracefully powers off the lab (ACPI): the 3-node Ubuntu fleet, then the DC last.
+# Gracefully powers off the environment (ACPI): the 3-node Ubuntu fleet, then the DC last.
 # No pauses, no interaction.
 $vbox = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 

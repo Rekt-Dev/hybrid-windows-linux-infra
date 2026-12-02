@@ -6,7 +6,7 @@ Replace `<...>` with your own values. Domain: `corp.forestova.local`.
 ---
 
 ## Fleet reference
-- **DC01** — `192.168.1.111` (bridged, RDP) + `10.0.2.3` (NAT-Network, domain), DNS `127.0.0.1`. AD DS / DNS.
+- **DC01** — `10.0.0.111` (bridged, RDP) + `10.0.2.3` (NAT-Network, domain), DNS `127.0.0.1`. AD DS / DNS.
 - **Member1** — `10.0.2.15` (NAT-Network). **Hosts the Enterprise Root CA `Forestova-Root-CA`.** (Old bridged IP was `.112` before the NAT-Network move — same box.)
 - **Member2** — Intune/UEM endpoint (offline until E5 tenant).
 - **.113** — Linux box (locked out; GRUB root-reset pending; not needed yet).
@@ -25,7 +25,7 @@ Get-Date                                                  # confirm correct date
 ```
 Expected per box:
 - **Member1:** IPv4 `10.0.2.15`, GW `10.0.2.1`, DNS `10.0.2.3`, 389 = True.
-- **DC01:** IPv4 `10.0.2.3` (+ `192.168.1.111`), DNS `127.0.0.1`.
+- **DC01:** IPv4 `10.0.2.3` (+ `10.0.0.111`), DNS `127.0.0.1`.
 
 ### 2. Confirm the CA is alive (run on Member1 = the CA)
 ```powershell

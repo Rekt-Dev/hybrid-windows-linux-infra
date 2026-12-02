@@ -13,7 +13,7 @@ reference them here.
   *"Windows cannot find the Microsoft Software License Terms"* — a known VirtualBox bug with
   multi-edition Server ISOs, **not** ISO corruption. **Fix:** recreate VM with
   **"Skip Unattended Installation"** checked → manual Setup installs cleanly.
-- Post-install sequence: static IP → **Preferred DNS = DC (192.168.1.111)** → rename → snapshot
+- Post-install sequence: static IP → **Preferred DNS = DC (10.0.0.111)** → rename → snapshot
   (workgroup base) → domain join → snapshot again.
 
 ![Windows Server 2022 manual install after skipping unattended](images/win-server-install.png)
@@ -91,24 +91,24 @@ Two things that looked like the same event but weren't:
 of passwords), and understanding that distinction — hardening as designed vs. a misconfiguration — is
 the actual skill.
 
-## 3. Networking — isolated lab network
+## 3. Networking — isolated network
 
 - Chose **Host-Only / Internal Network** for the entire farm over NAT or Bridged.
 - **Reasoning logged:** the DC runs DHCP/DNS. On **Bridged** that DHCP would collide with the home
   router's DHCP (two servers handing out leases on the same LAN). Plain **NAT** isolates each VM so
   they can't see each other — no domain, no Ansible. **Host-Only/Internal** gives an isolated switch
-  where the DC cleanly owns `192.168.1.0/24`.
+  where the DC cleanly owns `10.0.0.0/24`.
 - **Gotcha logged:** Host-Only/Internal has **no internet in guests** by default. For boxes needing
   updates, add a **second adapter (NAT)** — Adapter 1 = Host-Only (domain), Adapter 2 = NAT (internet).
 - **Uniformity rule:** all machines (DC, CA01, FS01, Ubuntu fleet) must share the same network type
-  or they can't communicate. DNS on every member points at the DC (`192.168.1.111`).
+  or they can't communicate. DNS on every member points at the DC (`10.0.0.111`).
 - **Gotcha logged:** cold-booting the whole farm (3 Win + 3 Linux) at once oversubscribes host CPU →
   `rcu_preempt` stalls + `blocked for more than 122 seconds` hung tasks on the hardened Ubuntu nodes
   (heavy auditd ruleset load with no spare CPU). **Fix:** boot VMs one at a time; cap each VM at 2 vCPUs.
 
 ## 4. PKI (AD CS) — Enterprise Root CA
 
-- Installed AD CS on a member server (`Member1`, `192.168.1.112`) and configured it as an
+- Installed AD CS on a member server (`Member1`, `10.0.0.112`) and configured it as an
   **Enterprise Root CA** entirely via PowerShell (no wizard) — the same commands work headless on
   Server Core:
   ```powershell
@@ -141,17 +141,17 @@ managed over RDP to the DC.*
 
 ## 5. Ansible fleet — control node + idempotent hardening
 
-The payoff: one Ansible **control node** (`UbuntuSvr`, `192.168.1.114`) managing the cloned fleet
+The payoff: one Ansible **control node** (`UbuntuSvr`, `10.0.0.114`) managing the cloned fleet
 (`UbuntuSvr2` `.115`, `UbuntuSvr3` `.116`) over key-based SSH.
 
 ### Inventory (`ansible/inventory.ini`)
 ```ini
 [fleet]
-UbuntuSvr2 ansible_host=192.168.1.115
-UbuntuSvr3 ansible_host=192.168.1.116
+UbuntuSvr2 ansible_host=10.0.0.115
+UbuntuSvr3 ansible_host=10.0.0.116
 
 [fleet:vars]
-ansible_user=superman
+ansible_user=ops
 ansible_ssh_private_key_file=~/.ssh/id_ed25519
 ```
 The `[fleet]` group lets one command act on every node: `ansible fleet -m ping` → both return `pong`.
@@ -170,7 +170,7 @@ that matter most:
 > key-only SSH; second run makes zero changes because nothing drifted. That's idempotency plus
 > notify/handler mechanics — safe to run a thousand times.
 
-- **Privilege escalation:** `superman` uses `sudo` with `-K` (`--ask-become-pass`) for interactive
+- **Privilege escalation:** `ops` uses `sudo` with `-K` (`--ask-become-pass`) for interactive
   runs; the fully-unattended pattern is key-only SSH + `NOPASSWD` sudo (no password anywhere, trust
   held in the key).
 

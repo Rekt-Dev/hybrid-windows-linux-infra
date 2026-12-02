@@ -5,8 +5,8 @@ domain **Central Store**, then validate end-to-end on a member server — includ
 correcting a blocklist-vs-allowlist misconfiguration during verification.
 
 ## Environment
-- **DC01** (`192.168.1.111`) — AD DS, DNS, GPMC, ADMX Central Store
-- **MEMBER2 / FS01** (`192.168.1.113`) — target member server (moved into the `LabServers` OU)
+- **DC01** (`10.0.0.111`) — AD DS, DNS, GPMC, ADMX Central Store
+- **MEMBER2 / FS01** (`10.0.0.113`) — target member server (moved into the `LabServers` OU)
 - Domain: `corp.forestova.local`
 
 ## The chain (what each piece does)

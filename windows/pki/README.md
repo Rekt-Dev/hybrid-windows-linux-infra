@@ -1,12 +1,12 @@
 # PKI — Issuing & Hardening a TLS Certificate from an Enterprise Root CA
 
-End-to-end certificate lifecycle on the hybrid lab: request a TLS/HTTPS certificate from an
+End-to-end certificate lifecycle on the hybrid environment: request a TLS/HTTPS certificate from an
 Active Directory–integrated **Enterprise Root CA**, bind it to IIS, hit a real-world validation
 failure (missing SAN), diagnose the cause (enrollment context), and fix it with `certreq`.
 
 ## Environment
-- **DC01** (`192.168.1.111`) — AD DS, DNS, and IIS web host (`DC01.corp.forestova.local`)
-- **CA host** (`192.168.1.112`) — AD Certificate Services, **Enterprise Root CA: `Forestova-Root-CA`**
+- **DC01** (`10.0.0.111`) — AD DS, DNS, and IIS web host (`DC01.corp.forestova.local`)
+- **CA host** (`10.0.0.112`) — AD Certificate Services, **Enterprise Root CA: `Forestova-Root-CA`**
 - Domain: `corp.forestova.local`
 
 ---

@@ -1,6 +1,6 @@
-# Hybrid Enterprise Infrastructure Lab
+# Hybrid Enterprise Infrastructure
 
-A hands-on lab standing up a **hybrid Windows + Linux enterprise environment** — Active Directory,
+Standing up a **hybrid Windows + Linux enterprise environment** — Active Directory,
 PKI, DNS/DHCP, Linux app stacks, **Ansible automation**, and **cloud-based MDM/UEM (Intune)** —
 built to mirror a real mixed-fleet estate.
 
@@ -25,7 +25,7 @@ built to mirror a real mixed-fleet estate.
 
 ## Networking design
 
-All lab machines sit on a **single isolated virtual network** (VirtualBox *Host-Only* / *Internal
+All machines sit on a **single isolated virtual network** (VirtualBox *Host-Only* / *Internal
 Network*) — **not** NAT, **not** Bridged. This is a deliberate choice driven by the DC owning
 DHCP/DNS:
 
@@ -33,14 +33,14 @@ DHCP/DNS:
 |------|---------|-----|
 | NAT (default) | ❌ | Per-VM NAT isolates each guest — VMs can't see each other, so no domain, no Ansible |
 | Bridged | ⚠️ | Puts VMs on the real LAN → the DC's DHCP **collides with the home router's DHCP** |
-| **Host-Only / Internal** | ✅ | Isolated switch: the DC cleanly owns DHCP/DNS on `192.168.1.0/24`; fully portable/offline |
+| **Host-Only / Internal** | ✅ | Isolated switch: the DC cleanly owns DHCP/DNS on `10.0.0.0/24`; fully portable/offline |
 
-- **The whole `192.168.1.x` scheme assumes the DC (`192.168.1.111`) controls the subnet** — only an
+- **The whole `10.0.0.x` scheme assumes the DC (`10.0.0.111`) controls the subnet** — only an
   isolated network lets it serve DHCP/DNS without fighting the physical router.
-- **Every lab machine must use the same network type**, or they can't reach each other.
+- **Every machine must use the same network type**, or they can't reach each other.
 - **Dual-adapter pattern** for boxes that need internet (guest `apt` / Windows Update):
   Adapter 1 = Host-Only/Internal (domain traffic), Adapter 2 = NAT (outbound internet).
-- **DNS on every domain member must point at the DC (`192.168.1.111`)** — domain join is a DNS SRV
+- **DNS on every domain member must point at the DC (`10.0.0.111`)** — domain join is a DNS SRV
   lookup; any other resolver = "domain could not be contacted."
 
 ---

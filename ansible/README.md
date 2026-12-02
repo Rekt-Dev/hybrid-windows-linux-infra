@@ -6,10 +6,10 @@ nodes, and demonstrate the two properties that make Ansible safe at scale — **
 
 ## Layout
 - `ansible.cfg` — config (inventory path, `become = True` via sudo)
-- `inventory.ini` — the `[fleet]` group: `UbuntuSvr2` (192.168.1.115), `UbuntuSvr3` (192.168.1.116); user `superman`, key auth
+- `inventory.ini` — the `[fleet]` group: `UbuntuSvr2` (10.0.0.115), `UbuntuSvr3` (10.0.0.116); user `ops`, key auth
 - `playbooks/harden-ssh.yml` — the play: remove the bootstrap password-auth override, enforce
   `PasswordAuthentication no`, validate `sshd -t`, and **restart ssh via a handler only if something changed**
-- Control node: `UbuntuSvr` (192.168.1.114)
+- Control node: `UbuntuSvr` (10.0.0.114)
 
 ## Command reference (plain English)
 | Command | What it does |
